@@ -5,19 +5,32 @@ import sys
 import level
 import constants
 import gameLogic
+import renderer
+
+def load_level():
+    return level.parse_level(level.LEVELS[level_index])
+    
+def game_state_menu():
+    pass
+
+def game_state_playing(screen, walls, targets, boxes, player):
+    pass
+
+game_name = "Puzzle Game"
+level_index = 0
+game_state = "main_menu"
+main_menu_items = ["Start", "Exit"]
+pause_menu_items = ["Resume", "Restart", "Main Menu", "Exit"]
+victory_menu_items = ["Play Again", "Main Menu", "Exit"]
+selected_index = 0
 
 pygame.init()
 screen = pygame.display.set_mode((constants.SCREEN_WIDTH, constants.SCREEN_HEIGHT))
-pygame.display.set_caption("Puzzle Game")
+pygame.display.set_caption(game_name)
 clock = pygame.time.Clock()
 font = pygame.font.SysFont(None, 40)
 
-level_index = 0
-
-walls, targets, boxes, player = level.parse_level(level.LEVELS[level_index])
-
-OFFSET_X = 380
-OFFSET_Y = 180
+walls, targets, boxes, player = load_level()
 
 running = True
 
@@ -26,50 +39,104 @@ while running:
         if event.type == pygame.QUIT:
             running = False
         elif event.type == pygame.KEYDOWN:
-            dx, dy = 0, 0
-            if event.key in (pygame.K_LEFT, pygame.K_a):
-                dx = -1
-            elif event.key in (pygame.K_RIGHT, pygame.K_d):
-                dx = 1
-            elif event.key in (pygame.K_UP, pygame.K_w):
-                dy = -1
-            elif event.key in (pygame.K_DOWN, pygame.K_s):
-                dy = 1
-            elif event.key == pygame.K_r:
-                level_index = 0
-                walls, targets, boxes, player = level.parse_level(level.LEVELS[level_index])
-            elif event.key == pygame.K_SPACE and gameLogic.is_level_completed(boxes, targets):
-                if level_index + 1 < len(level.LEVELS):
-                    level_index += 1
-                    walls, targets, boxes, player = level.parse_level(level.LEVELS[level_index])
-                
-            if dx != 0 or dy != 0:
-                player, boxes, result = gameLogic.try_move(player, boxes, walls, dx, dy)
-                
-    screen.fill(constants.COLOR_BG)
-    
-    for x, y in walls:
-        item = (OFFSET_X + x * constants.TILE_SIZE, OFFSET_Y + y * constants.TILE_SIZE, constants.TILE_SIZE, constants.TILE_SIZE)
-        pygame.draw.rect(screen, constants.COLOR_WALL, item)
-    
-    for x, y in targets:
-        item = (OFFSET_X + x * constants.TILE_SIZE + 16, OFFSET_Y + y * constants.TILE_SIZE  + 16, 32, 32)
-        pygame.draw.rect(screen, constants.COLOR_TARGET, item)
+            if game_state == "main_menu":
+                if event.key in (pygame.K_UP, pygame.K_w):
+                    selected_index = (selected_index - 1) % len(main_menu_items)
+                elif event.key in (pygame.K_DOWN, pygame.K_s):
+                    selected_index = (selected_index + 1) % len(main_menu_items)
+                elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                    if selected_index == 0:
+                        level_index = 0
+                        walls, targets, boxes, player = load_level()
+                        game_state = "playing"
+                    if selected_index == 1:
+                        running = False
+                elif event.key == pygame.K_ESCAPE:
+                    running = False
+                    
+                    
+            elif game_state == "playing":
+                dx, dy = 0, 0
+                if event.key in (pygame.K_LEFT, pygame.K_a):
+                    dx = -1
+                elif event.key in (pygame.K_RIGHT, pygame.K_d):
+                    dx = 1
+                elif event.key in (pygame.K_UP, pygame.K_w):
+                    dy = -1
+                elif event.key in (pygame.K_DOWN, pygame.K_s):
+                    dy = 1
+                elif event.key == pygame.K_ESCAPE:
+                    game_state = "paused"
+                    selected_index = 0
+                elif event.key == pygame.K_r:
+                    walls, targets, boxes, player = load_level()
+                elif event.key == pygame.K_SPACE and gameLogic.is_level_completed(boxes, targets):
+                    if level_index + 1 < len(level.LEVELS):
+                        level_index += 1
+                        walls, targets, boxes, player = load_level()
+                    else:
+                        selected_index = 0
+                        game_state = "victory"
+                    
+                if dx != 0 or dy != 0:
+                    player, boxes, result = gameLogic.try_move(player, boxes, walls, dx, dy)
             
-    for x, y in boxes:
-        color = constants.COLOR_BOX_ON_TARGET if (x,y) in targets else constants.COLOR_BOX
-        item = (OFFSET_X + x * constants.TILE_SIZE + 4, OFFSET_Y + y * constants.TILE_SIZE + 4, constants.TILE_SIZE - 8, constants.TILE_SIZE - 8)
-        pygame.draw.rect(screen, color, item, border_radius=6)
+            elif game_state == "paused":
+                if event.key == pygame.K_ESCAPE:
+                    game_state = "playing"
+                elif event.key in (pygame.K_UP, pygame.K_w):
+                    selected_index = (selected_index - 1) % len(pause_menu_items)
+                elif event.key in (pygame.K_DOWN, pygame.K_s):
+                    selected_index = (selected_index + 1) % len(pause_menu_items)
+                elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                    if selected_index == 0:
+                        game_state = "playing"
+                    elif selected_index == 1:
+                        walls, targets, boxes, player = load_level()
+                        game_state = "playing"
+                    elif selected_index == 2:
+                        selected_index = 0
+                        game_state = "main_menu"
+                    elif selected_index == 3:
+                        running = False
+                        
+            elif game_state == "victory":
+                if event.key in (pygame.K_UP, pygame.K_w):
+                    selected_index = (selected_index - 1) % len(pause_menu_items)
+                elif event.key in (pygame.K_DOWN, pygame.K_s):
+                    selected_index = (selected_index + 1) % len(pause_menu_items)
+                elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                    if selected_index == 0:
+                        level_index = 0
+                        walls, targets, boxes, player = load_level()
+                        game_state = "playing"
+                    elif selected_index == 1:
+                        selected_index = 0
+                        game_state = "main_menu"
+                    elif selected_index == 2:
+                        running = False
+            
+    screen.fill(constants.COLOR_BG)
         
-    px, py = player
-    player_rect = (OFFSET_X + px * constants.TILE_SIZE + 8, OFFSET_Y + py * constants.TILE_SIZE + 8, constants.TILE_SIZE - 16, constants.TILE_SIZE -
-        16)
-    pygame.draw.rect(screen, constants.COLOR_PLAYER, player_rect, border_radius=8)
+    if game_state == "playing":
+        renderer.draw_walls(screen, walls)
+        renderer.draw_targets(screen, targets)
+        renderer.draw_boxes(screen, boxes, targets)
+        renderer.draw_player(screen, player)
+        
+        if gameLogic.is_level_completed(boxes, targets):
+            renderer.draw_win_text(screen, font)
     
-    if gameLogic.is_level_completed(boxes, targets):
-        win_text = font.render("Tebrikler! Seviye Tamamlandi (space = sonraki seviye, r = yeniden baslat)", True, constants.COLOR_TEXT)
-        rect = win_text.get_rect(center=(constants.SCREEN_WIDTH//2, 80))
-        screen.blit(win_text, rect)
+    
+    elif game_state == "main_menu":
+        renderer.draw_menu(screen, font, game_name, main_menu_items, selected_index)
+    
+    
+    elif game_state == "paused":
+        renderer.draw_menu(screen, font, "PAUSED", pause_menu_items, selected_index)
+        
+    elif game_state == "victory":
+        renderer.draw_menu(screen, font, "YOU WIN!", victory_menu_items, selected_index)
         
     pygame.display.flip()
     clock.tick(constants.FPS)
