@@ -21,6 +21,7 @@ level_index = 0
 game_state = "main_menu"
 main_menu_items = ["Start", "Exit"]
 pause_menu_items = ["Resume", "Restart", "Main Menu", "Exit"]
+victory_menu_items = ["Play Again", "Main Menu", "Exit"]
 selected_index = 0
 
 pygame.init()
@@ -43,7 +44,7 @@ while running:
                     selected_index = (selected_index - 1) % len(main_menu_items)
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
                     selected_index = (selected_index + 1) % len(main_menu_items)
-                elif event.key == pygame.K_RETURN:
+                elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     if selected_index == 0:
                         level_index = 0
                         walls, targets, boxes, player = load_level()
@@ -73,6 +74,9 @@ while running:
                     if level_index + 1 < len(level.LEVELS):
                         level_index += 1
                         walls, targets, boxes, player = load_level()
+                    else:
+                        selected_index = 0
+                        game_state = "victory"
                     
                 if dx != 0 or dy != 0:
                     player, boxes, result = gameLogic.try_move(player, boxes, walls, dx, dy)
@@ -84,7 +88,7 @@ while running:
                     selected_index = (selected_index - 1) % len(pause_menu_items)
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
                     selected_index = (selected_index + 1) % len(pause_menu_items)
-                elif event.key == pygame.K_RETURN:
+                elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     if selected_index == 0:
                         game_state = "playing"
                     elif selected_index == 1:
@@ -94,6 +98,22 @@ while running:
                         selected_index = 0
                         game_state = "main_menu"
                     elif selected_index == 3:
+                        running = False
+                        
+            elif game_state == "victory":
+                if event.key in (pygame.K_UP, pygame.K_w):
+                    selected_index = (selected_index - 1) % len(pause_menu_items)
+                elif event.key in (pygame.K_DOWN, pygame.K_s):
+                    selected_index = (selected_index + 1) % len(pause_menu_items)
+                elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                    if selected_index == 0:
+                        level_index = 0
+                        walls, targets, boxes, player = load_level()
+                        game_state = "playing"
+                    elif selected_index == 1:
+                        selected_index = 0
+                        game_state = "main_menu"
+                    elif selected_index == 2:
                         running = False
             
     screen.fill(constants.COLOR_BG)
@@ -114,6 +134,9 @@ while running:
     
     elif game_state == "paused":
         renderer.draw_menu(screen, font, "PAUSED", pause_menu_items, selected_index)
+        
+    elif game_state == "victory":
+        renderer.draw_menu(screen, font, "YOU WIN!", victory_menu_items, selected_index)
         
     pygame.display.flip()
     clock.tick(constants.FPS)
