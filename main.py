@@ -16,16 +16,17 @@ def game_state_menu():
 def game_state_playing(screen, walls, targets, boxes, player):
     pass
 
-
+game_name = "Puzzle Game"
+level_index = 0
+game_state = "main_menu"
+main_menu_items = ["Start", "Exit"]
+selected_index = 0
 
 pygame.init()
 screen = pygame.display.set_mode((constants.SCREEN_WIDTH, constants.SCREEN_HEIGHT))
-pygame.display.set_caption("Puzzle Game")
+pygame.display.set_caption(game_name)
 clock = pygame.time.Clock()
 font = pygame.font.SysFont(None, 40)
-
-level_index = 0
-game_state = "menu"
 
 walls, targets, boxes, player = load_level()
 
@@ -36,7 +37,21 @@ while running:
         if event.type == pygame.QUIT:
             running = False
         elif event.type == pygame.KEYDOWN:
-            if game_state == "playing":
+            if game_state == "main_menu":
+                if event.key in (pygame.K_UP, pygame.K_w):
+                    selected_index = (selected_index - 1) % len(main_menu_items)
+                elif event.key in (pygame.K_DOWN, pygame.K_s):
+                    selected_index = (selected_index + 1) % len(main_menu_items)
+                elif event.key == pygame.K_RETURN:
+                    if selected_index == 0:
+                        level_index = 0
+                        walls, targets, boxes, player = load_level()
+                        game_state = "playing"
+                    if selected_index == 1:
+                        running = False
+                elif event.key == pygame.K_ESCAPE:
+                    running = False
+            elif game_state == "playing":
                 dx, dy = 0, 0
                 if event.key in (pygame.K_LEFT, pygame.K_a):
                     dx = -1
@@ -66,6 +81,9 @@ while running:
         
         if gameLogic.is_level_completed(boxes, targets):
             renderer.draw_win_text(screen, font)
+    
+    elif game_state == "main_menu":
+        renderer.draw_main_menu(screen, font, game_name, main_menu_items, selected_index)
         
     pygame.display.flip()
     clock.tick(constants.FPS)

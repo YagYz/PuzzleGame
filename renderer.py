@@ -28,3 +28,22 @@ def draw_win_text(screen, font):
     win_text = font.render("Tebrikler! Seviye Tamamlandi (space = sonraki seviye, r = yeniden baslat)", True, constants.COLOR_TEXT)
     rect = win_text.get_rect(center=(constants.SCREEN_WIDTH//2, 80))
     screen.blit(win_text, rect)
+    
+def draw_main_menu(screen, font, title, items, selected_index):
+    center_x = constants.SCREEN_WIDTH // 2
+    
+    title_surface = font.render(title, True, constants.COLOR_TEXT)
+    title_rect = title_surface.get_rect(center=(center_x, 200))
+    screen.blit(title_surface, title_rect)
+    
+    for i, item in enumerate(items):
+        if i == selected_index:
+            text = f"> {item}"
+            color = constants.COLOR_TARGET
+        else:
+            text = item
+            color = constants.COLOR_TEXT
+            
+        item_surface = font.render(text, True, color)
+        item_rect = item_surface.get_rect(center=(center_x, 320 + i * 60))
+        screen.blit(item_surface, item_rect)
