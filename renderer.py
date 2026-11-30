@@ -29,7 +29,7 @@ def draw_win_text(screen, font):
     rect = win_text.get_rect(center=(constants.SCREEN_WIDTH//2, 80))
     screen.blit(win_text, rect)
     
-def draw_main_menu(screen, font, title, items, selected_index):
+def draw_menu(screen, font, title, items, selected_index):
     center_x = constants.SCREEN_WIDTH // 2
     
     title_surface = font.render(title, True, constants.COLOR_TEXT)
