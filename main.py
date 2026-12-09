@@ -32,6 +32,14 @@ pygame.display.set_caption(game_name)
 clock = pygame.time.Clock()
 font = pygame.font.SysFont(None, 40)
 
+blocked_sound = pygame.mixer.Sound("sounds/blocked.wav")
+level_win_sound = pygame.mixer.Sound("sounds/level_win.wav")
+menu_confirm_sound = pygame.mixer.Sound("sounds/menu_confirm.wav")
+menu_move_sound = pygame.mixer.Sound("sounds/menu_move.wav")
+move_sound = pygame.mixer.Sound("sounds/move.wav")
+push_sound = pygame.mixer.Sound("sounds/push.wav")
+victory_sound = pygame.mixer.Sound("sounds/victory.wav")
+
 walls, targets, boxes, player = load_level()
 
 running = True
@@ -44,9 +52,12 @@ while running:
             if game_state == "main_menu":
                 if event.key in (pygame.K_UP, pygame.K_w):
                     selected_index = (selected_index - 1) % len(main_menu_items)
+                    menu_move_sound.play()
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
                     selected_index = (selected_index + 1) % len(main_menu_items)
+                    menu_move_sound.play()
                 elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                    menu_confirm_sound.play()
                     if selected_index == 0:
                         level_index = 0
                         total_step = 0
@@ -80,17 +91,25 @@ while running:
                         level_index += 1
                         total_step += level_step
                         level_step = 0
+                        level_win_sound.play()
                         walls, targets, boxes, player = load_level()
                     else:
                         selected_index = 0
                         total_step += level_step
                         level_step = 0
+                        victory_sound.play()
                         game_state = "victory"
                     
                 if dx != 0 or dy != 0:
                     player, boxes, result = gameLogic.try_move(player, boxes, walls, dx, dy)
-                    if result == "moved" or result == "pushed":
+                    if result == "moved":
                         level_step += 1
+                        move_sound.play()
+                    elif result == "pushed":
+                        level_step += 1
+                        push_sound.play()
+                    elif result == "blocked":
+                        blocked_sound.play()
 
             
             elif game_state == "paused":
@@ -98,12 +117,16 @@ while running:
                     game_state = "playing"
                 elif event.key in (pygame.K_UP, pygame.K_w):
                     selected_index = (selected_index - 1) % len(pause_menu_items)
+                    menu_move_sound.play()
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
                     selected_index = (selected_index + 1) % len(pause_menu_items)
+                    menu_move_sound.play()
                 elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                    menu_confirm_sound.play()
                     if selected_index == 0:
                         game_state = "playing"
                     elif selected_index == 1:
+                        level_step = 0
                         walls, targets, boxes, player = load_level()
                         game_state = "playing"
                     elif selected_index == 2:
@@ -115,9 +138,12 @@ while running:
             elif game_state == "victory":
                 if event.key in (pygame.K_UP, pygame.K_w):
                     selected_index = (selected_index - 1) % len(victory_menu_items)
+                    menu_move_sound.play()
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
                     selected_index = (selected_index + 1) % len(victory_menu_items)
+                    menu_move_sound.play()
                 elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                    menu_confirm_sound.play()
                     if selected_index == 0:
                         level_index = 0
                         total_step = 0
