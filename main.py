@@ -1,5 +1,6 @@
 import pygame
 import sys
+import os
 
 # Local
 import level
@@ -9,6 +10,13 @@ import renderer
 
 def load_level():
     return level.parse_level(level.LEVELS[level_index])
+
+def resource_path(relative_path):
+    if hasattr(sys, "_MEIPASS"):
+        base_path = sys._MEIPASS
+    else:
+        base_path = os.path.dirname(os.path.abspath(__file__))
+    return os.path.join(base_path, relative_path)
     
 def game_state_menu():
     pass
@@ -32,13 +40,13 @@ pygame.display.set_caption(game_name)
 clock = pygame.time.Clock()
 font = pygame.font.SysFont(None, 40)
 
-blocked_sound = pygame.mixer.Sound("sounds/blocked.wav")
-level_win_sound = pygame.mixer.Sound("sounds/level_win.wav")
-menu_confirm_sound = pygame.mixer.Sound("sounds/menu_confirm.wav")
-menu_move_sound = pygame.mixer.Sound("sounds/menu_move.wav")
-move_sound = pygame.mixer.Sound("sounds/move.wav")
-push_sound = pygame.mixer.Sound("sounds/push.wav")
-victory_sound = pygame.mixer.Sound("sounds/victory.wav")
+blocked_sound = pygame.mixer.Sound(resource_path("sounds/blocked.wav"))
+level_win_sound = pygame.mixer.Sound(resource_path("sounds/level_win.wav"))
+menu_confirm_sound = pygame.mixer.Sound(resource_path("sounds/menu_confirm.wav"))
+menu_move_sound = pygame.mixer.Sound(resource_path("sounds/menu_move.wav"))
+move_sound = pygame.mixer.Sound(resource_path("sounds/move.wav"))
+push_sound = pygame.mixer.Sound(resource_path("sounds/push.wav"))
+victory_sound = pygame.mixer.Sound(resource_path("sounds/victory.wav"))
 
 walls, targets, boxes, player = load_level()
 
