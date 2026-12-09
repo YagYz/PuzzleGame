@@ -28,13 +28,29 @@ def draw_win_text(screen, font):
     win_text = font.render("Tebrikler! Seviye Tamamlandi (space = sonraki seviye, r = yeniden baslat)", True, constants.COLOR_TEXT)
     rect = win_text.get_rect(center=(constants.SCREEN_WIDTH//2, 80))
     screen.blit(win_text, rect)
+
+def draw_hud(screen, font, level_step):
+    step_surface = font.render(f"Hamle: {level_step}", True, constants.COLOR_TEXT)
+    step_rect = step_surface.get_rect(topright=(constants.SCREEN_WIDTH - 20, 20))
+    screen.blit(step_surface, step_rect)
+
+    title_surface = font.render("Puzzle Game", True, constants.COLOR_TEXT)
+    title_rect = title_surface.get_rect(topleft=(20, 20))
+    screen.blit(title_surface, title_rect)
+
     
-def draw_menu(screen, font, title, items, selected_index):
+def draw_menu(screen, font, title, items, selected_index, total_step = 0):
     center_x = constants.SCREEN_WIDTH // 2
     
     title_surface = font.render(title, True, constants.COLOR_TEXT)
-    title_rect = title_surface.get_rect(center=(center_x, 200))
+    title_rect = title_surface.get_rect(center=(center_x, 180))
     screen.blit(title_surface, title_rect)
+
+    if title == "YOU WIN!":
+        step = f"Hamle Sayisi: {total_step}"
+        step_surface = font.render(step, True, constants.COLOR_TEXT)
+        step_rect = step_surface.get_rect(center=(center_x,220))
+        screen.blit(step_surface, step_rect)
     
     for i, item in enumerate(items):
         if i == selected_index:
